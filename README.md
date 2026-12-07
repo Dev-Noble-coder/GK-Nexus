@@ -1,7 +1,6 @@
 # GK Nexus Store
 
-An e-commerce site with a **storefront** (shoppers) and an **admin dashboard**, structured the
-same way as DocuHealth v2.
+An e-commerce site with a **storefront** (shoppers) and an **admin dashboard**.
 
 ## Stack
 
