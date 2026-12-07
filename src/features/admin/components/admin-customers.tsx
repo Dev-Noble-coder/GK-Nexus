@@ -39,10 +39,11 @@ export function AdminCustomers() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Customers" description="Everyone who has shopped with you." />
-      <StatGrid className="xl:grid-cols-3">
+      <StatGrid className="sm:grid-cols-3 xl:grid-cols-3">
         <StatCard icon={<UsersThreeIcon />} label="Customers" value={<CountUp value={all.length} format={String} />} note="all time" />
         <StatCard icon={<CrownSimpleIcon />} label="VIPs" value={<CountUp value={all.filter((c) => c.status === "vip").length} format={String} />} note="spent over ₦900k" />
-        <StatCard icon={<UsersThreeIcon />} label="Lifetime value" value={<CountUp value={lifetime} format={formatCompactPrice} />} note="across all customers" />
+        <StatCard icon={<UsersThreeIcon />} label="Lifetime value"
+          className="col-span-2 sm:col-span-1" value={<CountUp value={lifetime} format={formatCompactPrice} />} note="across all customers" />
       </StatGrid>
       <Panel>
         <SearchField value={query} onChange={setQuery} placeholder="Search name, email or city" className="w-full sm:w-80" />
@@ -50,6 +51,32 @@ export function AdminCustomers() {
           loading={isPending}
           rows={rows}
           rowKey={(c) => c.id}
+          mobile={(c) => (
+            <div className="flex items-center gap-3">
+              <span className={`grid size-11 shrink-0 place-items-center rounded-full type-caption ${avatarTones[c.name.length % avatarTones.length]}`}>
+                {initials(c.name)}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex items-center gap-2">
+                  <span className="truncate type-body-sm-medium text-fg-heading">{c.name}</span>
+                  <Badge tone={statusTone[c.status]}>{statusLabel[c.status]}</Badge>
+                </span>
+                <span className="truncate type-caption text-fg-caption">{c.email}</span>
+                <span className="type-caption text-fg-body">
+                  {c.orders} orders · <span className="type-price text-fg-heading">{formatPrice(c.spent)}</span> · {c.city}
+                </span>
+              </div>
+              <Button
+                size="icon-sm"
+                variant={c.status === "blocked" ? "soft" : "ghost"}
+                aria-label={c.status === "blocked" ? `Unblock ${c.name}` : `Block ${c.name}`}
+                onClick={() => toggleBlock(c)}
+                className={c.status === "blocked" ? "text-error-500" : "hover:bg-error-100 hover:text-error-500"}
+              >
+                <ProhibitIcon />
+              </Button>
+            </div>
+          )}
           empty={<EmptyState icon={<UsersThreeIcon />} title="No customers found" />}
           columns={[
             {

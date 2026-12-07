@@ -29,10 +29,10 @@ const demo: Record<Role, { name: string; email: string }> = {
  * Demo auth: any email and password work. An email starting with `admin@` signs in as an admin;
  * the demo buttons fill both roles in one click.
  */
-export function LoginPage({ redirect }: { redirect?: string }) {
+export function LoginPage({ redirect, initialMode = "signin" }: { redirect?: string; initialMode?: Mode }) {
   const logIn = useAuthStore((s) => s.logIn);
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [values, setValues] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof values, string>>>({});
   const [loading, setLoading] = useState<Role | "form" | null>(null);

@@ -16,6 +16,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/logo";
+import { buttonClass } from "@/components/ui/button";
 import { Menu, MenuItem } from "@/components/ui/menu";
 import { Sheet } from "@/components/ui/overlay";
 import { settingsQuery } from "@/features/admin/api/queries";
@@ -216,10 +217,26 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             </Link>
           ))}
         </div>
-        {!user && (
-          <Link to="/login" onClick={onClose} className="flex items-center gap-2 type-body-sm-medium text-fg-heading">
-            <UserIcon className="size-5" /> Sign in or create account
-          </Link>
+        {user ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Link to="/account" onClick={onClose} className={buttonClass({ size: "lg", className: user.role === "admin" ? "" : "col-span-2" })}>
+              <PackageIcon /> My orders
+            </Link>
+            {user.role === "admin" && (
+              <Link to="/admin" onClick={onClose} className={buttonClass({ size: "lg", variant: "accent" })}>
+                <SquaresFourIcon /> Admin
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <Link to="/login" onClick={onClose} className={buttonClass({ size: "lg", className: "w-full" })}>
+              <UserIcon /> Sign in
+            </Link>
+            <Link to="/login" search={{ mode: "signup" }} onClick={onClose} className={buttonClass({ size: "lg", variant: "outline", className: "w-full" })}>
+              Create account
+            </Link>
+          </div>
         )}
       </div>
     </Sheet>

@@ -106,7 +106,7 @@ export function Dialog({
             >
               <Header title={title} description={description} titleId={titleId} onClose={onClose} />
               {children && <div className="-mx-1 flex-1 overflow-y-auto px-1">{children}</div>}
-              {footer && <div className="flex flex-wrap justify-end gap-3">{footer}</div>}
+              {footer && <div className="flex flex-wrap justify-end gap-3 max-sm:[&>*]:flex-1">{footer}</div>}
             </motion.div>
           </div>
         </>

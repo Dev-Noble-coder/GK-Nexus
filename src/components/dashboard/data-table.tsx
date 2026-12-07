@@ -12,7 +12,8 @@ export type Column<T> = {
 
 /**
  * A dashboard table: rows fade in, hover highlights, optional row click, skeleton rows while
- * loading, `empty` when there is nothing, and simple pagination.
+ * loading, `empty` when there is nothing, and simple pagination. Give `mobile` a card for one row
+ * and phones get a stacked card list instead of a table they'd have to scroll sideways.
  */
 export function DataTable<T>({
   columns,
@@ -22,6 +23,7 @@ export function DataTable<T>({
   empty,
   onRowClick,
   pageSize = 10,
+  mobile,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -30,6 +32,8 @@ export function DataTable<T>({
   empty?: ReactNode;
   onRowClick?: (row: T) => void;
   pageSize?: number;
+  /** One row as a card, for screens under 1280px (phones, tablets and the admin with its sidebar on small laptops). */
+  mobile?: (row: T) => ReactNode;
 }) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
@@ -38,7 +42,33 @@ export function DataTable<T>({
 
   return (
     <div className="flex flex-col">
-      <div className="-mx-5 overflow-x-auto sm:-mx-6">
+      {mobile && (
+        <ul className="-mx-5 flex flex-col divide-y divide-line border-y border-line sm:-mx-6 xl:hidden">
+          {loading
+            ? Array.from({ length: 5 }, (_, i) => (
+                <li key={i} className="flex items-center gap-3 px-5 py-4">
+                  <div className="skeleton size-12 shrink-0 rounded-xl" />
+                  <div className="flex flex-1 flex-col gap-2">
+                    <div className="skeleton h-4 w-2/3" />
+                    <div className="skeleton h-3 w-1/3" />
+                  </div>
+                </li>
+              ))
+            : visible.map((row, i) => (
+                <motion.li
+                  key={rowKey(row)}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.025, duration: 0.3 }}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={cn("px-5 py-4 transition-colors active:bg-surface sm:px-6", onRowClick && "cursor-pointer")}
+                >
+                  {mobile(row)}
+                </motion.li>
+              ))}
+        </ul>
+      )}
+      <div className={cn("-mx-5 overflow-x-auto sm:-mx-6", mobile && "hidden xl:block")}>
         <table className="w-full min-w-[720px] border-collapse">
           <thead>
             <tr className="border-y border-line bg-surface">
@@ -91,7 +121,7 @@ export function DataTable<T>({
       </div>
       {!loading && rows.length === 0 && empty}
       {!loading && rows.length > pageSize && (
-        <div className="flex items-center justify-between gap-3 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
           <p className="type-caption text-fg-caption">
             Showing {current * pageSize + 1}–{Math.min(rows.length, (current + 1) * pageSize)} of {rows.length}
           </p>
@@ -112,7 +142,7 @@ export function DataTable<T>({
                 onClick={() => setPage(i)}
                 aria-current={i === current ? "page" : undefined}
                 className={cn(
-                  "grid size-9 place-items-center rounded-full type-caption transition",
+                  "hidden size-9 place-items-center rounded-full type-caption transition sm:grid",
                   i === current ? "bg-ink text-white" : "hover:bg-surface-2",
                 )}
               >

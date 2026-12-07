@@ -150,6 +150,7 @@ export function AdminOrders({ status, open }: { status?: OrderStatus; open?: str
         <div className="flex flex-wrap items-center gap-3">
           <Segmented
             size="sm"
+            className="w-full sm:w-auto"
             value={status ?? "all"}
             onChange={(v) => void navigate({ search: (prev) => ({ ...prev, status: v === "all" ? undefined : v }) })}
             options={[
@@ -157,13 +158,34 @@ export function AdminOrders({ status, open }: { status?: OrderStatus; open?: str
               ...orderStatuses.map((s) => ({ value: s, label: statusMeta[s].label, count: all.filter((o) => o.status === s).length })),
             ]}
           />
-          <SearchField value={query} onChange={setQuery} placeholder="Search order or customer" className="ml-auto w-full sm:w-72" />
+          <SearchField value={query} onChange={setQuery} placeholder="Search order or customer" className="w-full sm:ml-auto sm:w-72" />
         </div>
         <DataTable
           loading={isPending}
           rows={rows}
           rowKey={(o) => o.id}
           onRowClick={(o) => void navigate({ search: (prev) => ({ ...prev, open: o.id }) })}
+          mobile={(o) => (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="type-body-sm-medium whitespace-nowrap text-fg-heading">{o.number}</p>
+                  <p className="truncate type-caption text-fg-caption">
+                    {o.customer.name} · {formatDateTime(o.createdAt)}
+                  </p>
+                </div>
+                <OrderStatusPill status={o.status} />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex -space-x-2">
+                  {o.items.slice(0, 4).map((item, i) => (
+                    <Img key={i} src={item.image} alt="" className="size-9 rounded-lg ring-2 ring-card" />
+                  ))}
+                </span>
+                <span className={cn("type-price", o.status === "cancelled" && "text-fg-caption line-through")}>{formatPrice(o.total)}</span>
+              </div>
+            </div>
+          )}
           empty={<EmptyState icon={<ReceiptIcon />} title="No orders here" description="Orders that match will show up in this list." />}
           columns={[
             { key: "number", header: "Order", cell: (o) => <span className="type-body-sm-medium whitespace-nowrap text-fg-heading">{o.number}</span> },

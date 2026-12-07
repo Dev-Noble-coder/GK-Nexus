@@ -87,12 +87,12 @@ function Hero({ featured }: { featured?: Product }) {
           <p className="max-w-md type-body-lg text-fg-body">
             Thoughtfully made audio, apparel and accessories, from brands we love, delivered to your door across Nigeria.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/shop" className={buttonClass({ size: "lg", className: "group" })}>
+          <div className="grid gap-3 sm:flex sm:flex-wrap">
+            <Link to="/shop" className={buttonClass({ size: "lg", className: "group w-full sm:w-auto" })}>
               Shop the collection
               <ArrowRightIcon className="transition-transform group-hover:translate-x-1" weight="bold" />
             </Link>
-            <Link to="/shop" search={{ tag: "sale" }} className={buttonClass({ size: "lg", variant: "outline" })}>
+            <Link to="/shop" search={{ tag: "sale" }} className={buttonClass({ size: "lg", variant: "outline", className: "w-full sm:w-auto" })}>
               Explore deals
             </Link>
           </div>
@@ -370,7 +370,7 @@ function DealBanner({ product }: { product?: Product }) {
           <Link
             to="/products/$slug"
             params={{ slug: product.slug }}
-            className={buttonClass({ variant: "accent", size: "lg", className: "group w-fit" })}
+            className={buttonClass({ variant: "accent", size: "lg", className: "group w-full sm:w-fit" })}
           >
             Grab the deal
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" weight="bold" />

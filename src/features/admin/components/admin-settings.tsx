@@ -72,7 +72,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Switch label="Holiday mode" checked={values.maintenance} onCheckedChange={(v) => set("maintenance", v)} />
         </div>
       </Panel>
-      <div className="flex justify-end gap-3 xl:col-span-2">
+      <div className="flex justify-end gap-3 max-sm:[&>*]:flex-1 xl:col-span-2">
         <Button variant="outline" disabled={!dirty} onClick={() => setValues(initial)}>
           Discard
         </Button>

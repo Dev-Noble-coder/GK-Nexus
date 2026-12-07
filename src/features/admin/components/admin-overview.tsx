@@ -197,6 +197,23 @@ export function AdminOverview() {
             rows={(orders ?? []).slice(0, 6)}
             rowKey={(o) => o.id}
             onRowClick={(o) => void navigate({ to: "/admin/orders", search: { open: o.id } })}
+            mobile={(o) => (
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-violet-soft type-caption text-violet">
+                  {initials(o.customer.name)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate type-body-sm-medium text-fg-heading">{o.customer.name}</p>
+                  <p className="type-caption text-fg-caption">
+                    {o.number} · {timeAgo(o.createdAt)}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="type-price">{formatPrice(o.total)}</span>
+                  <OrderStatusPill status={o.status} />
+                </div>
+              </div>
+            )}
             columns={[
               { key: "number", header: "Order", cell: (o) => <span className="type-body-sm-medium whitespace-nowrap text-fg-heading">{o.number}</span> },
               {

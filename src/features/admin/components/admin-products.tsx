@@ -64,6 +64,49 @@ export function AdminProducts({ editId }: { editId?: string }) {
       (!q || `${p.name} ${p.brand}`.toLowerCase().includes(q)),
   );
 
+  const liveSwitch = (p: Product) => (
+    <Switch
+      label={`${p.name} visible in store`}
+      checked={p.status === "active"}
+      onCheckedChange={(on) =>
+        update.mutate(
+          { id: p.id, input: { status: on ? "active" : "draft" } },
+          { onSuccess: () => toast(on ? "Product is live" : "Moved to drafts", { description: p.name }) },
+        )
+      }
+    />
+  );
+
+  const actionsMenu = (p: Product) => (
+    <Menu
+      trigger={({ toggle, open }) => (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-label={`Actions for ${p.name}`}
+          className="grid size-9 place-items-center rounded-full transition hover:bg-surface-2"
+        >
+          <DotsThreeIcon className="size-5" weight="bold" />
+        </button>
+      )}
+    >
+      {(close) => (
+        <>
+          <MenuItem icon={<PencilSimpleIcon />} onClick={() => { close(); void navigate({ search: { edit: p.id } }); }}>
+            Edit
+          </MenuItem>
+          <MenuItem icon={<ArrowSquareOutIcon />} onClick={() => { close(); window.open(`/products/${p.slug}`, "_blank"); }}>
+            View in store
+          </MenuItem>
+          <MenuItem tone="danger" icon={<TrashIcon />} onClick={() => { close(); setDeleting(p); }}>
+            Delete
+          </MenuItem>
+        </>
+      )}
+    </Menu>
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -80,6 +123,7 @@ export function AdminProducts({ editId }: { editId?: string }) {
         <div className="flex flex-wrap items-center gap-3">
           <Segmented
             size="sm"
+            className="w-full sm:w-auto"
             value={status}
             onChange={setStatus}
             options={[
@@ -89,8 +133,8 @@ export function AdminProducts({ editId }: { editId?: string }) {
               { value: "low", label: "Low stock", count: all.filter((p) => p.stock < 10).length },
             ]}
           />
-          <div className="ml-auto flex w-full flex-wrap gap-2 sm:w-auto">
-            <Select value={category} onChange={(e) => setCategory(e.target.value as Category | "all")} className="h-10 w-auto rounded-full">
+          <div className="grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto">
+            <Select value={category} onChange={(e) => setCategory(e.target.value as Category | "all")} className="h-10 w-full rounded-full sm:w-auto">
               <option value="all">All categories</option>
               {categoryIds.map((id) => (
                 <option key={id} value={id}>
@@ -98,7 +142,7 @@ export function AdminProducts({ editId }: { editId?: string }) {
                 </option>
               ))}
             </Select>
-            <SearchField value={query} onChange={setQuery} placeholder="Search products" className="flex-1 sm:w-64" />
+            <SearchField value={query} onChange={setQuery} placeholder="Search products" className="w-full sm:w-64" />
           </div>
         </div>
 
@@ -106,6 +150,25 @@ export function AdminProducts({ editId }: { editId?: string }) {
           loading={isPending}
           rows={rows}
           rowKey={(p) => p.id}
+          mobile={(p) => (
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => void navigate({ search: { edit: p.id } })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <Img src={p.image} alt="" className="size-14 shrink-0 rounded-xl" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate type-body-sm-medium text-fg-heading">{p.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="type-price">{formatPrice(p.price)}</span>
+                    <span className="type-caption text-fg-caption">· {categories[p.category].label}</span>
+                  </span>
+                  <StockMeter stock={p.stock} />
+                </span>
+              </button>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                {actionsMenu(p)}
+                {liveSwitch(p)}
+              </div>
+            </div>
+          )}
           empty={
             <EmptyState
               icon={<PackageIcon />}
@@ -148,52 +211,13 @@ export function AdminProducts({ editId }: { editId?: string }) {
             {
               key: "status",
               header: "Live",
-              cell: (p) => (
-                <Switch
-                  label={`${p.name} visible in store`}
-                  checked={p.status === "active"}
-                  onCheckedChange={(on) =>
-                    update.mutate(
-                      { id: p.id, input: { status: on ? "active" : "draft" } },
-                      { onSuccess: () => toast(on ? "Product is live" : "Moved to drafts", { description: p.name }) },
-                    )
-                  }
-                />
-              ),
+              cell: liveSwitch,
             },
             {
               key: "actions",
               header: <span className="sr-only">Actions</span>,
               className: "w-12 text-right",
-              cell: (p) => (
-                <Menu
-                  trigger={({ toggle, open }) => (
-                    <button
-                      type="button"
-                      onClick={toggle}
-                      aria-expanded={open}
-                      aria-label={`Actions for ${p.name}`}
-                      className="grid size-9 place-items-center rounded-full transition hover:bg-surface-2"
-                    >
-                      <DotsThreeIcon className="size-5" weight="bold" />
-                    </button>
-                  )}
-                >
-                  {(close) => (
-                    <>
-                      <MenuItem icon={<PencilSimpleIcon />} onClick={() => { close(); void navigate({ search: { edit: p.id } }); }}>
-                        Edit
-                      </MenuItem>
-                      <MenuItem icon={<ArrowSquareOutIcon />} onClick={() => { close(); window.open(`/products/${p.slug}`, "_blank"); }}>
-                        View in store
-                      </MenuItem>
-                      <MenuItem tone="danger" icon={<TrashIcon />} onClick={() => { close(); setDeleting(p); }}>
-                        Delete
-                      </MenuItem>
-                    </>
-                  )}
-                </Menu>
-              ),
+              cell: actionsMenu,
             },
           ]}
         />

@@ -32,6 +32,7 @@ export function StatCard({
   value,
   trend,
   note,
+  className,
 }: {
   icon: ReactNode;
   label: string;
@@ -39,10 +40,11 @@ export function StatCard({
   /** Change vs the previous period, in percent. */
   trend?: number;
   note: ReactNode;
+  className?: string;
 }) {
   const up = (trend ?? 0) >= 0;
   return (
-    <div className="group flex min-w-0 flex-col rounded-3xl bg-card p-1.5 ring-1 ring-line transition-shadow duration-300 hover:shadow-card">
+    <div className={cn("group flex min-w-0 flex-col rounded-3xl bg-card p-1.5 ring-1 ring-line transition-shadow duration-300 hover:shadow-card", className)}>
       <dt className="flex items-center gap-2 px-3 py-2.5 type-caption text-fg-caption [&_svg]:size-4 [&_svg]:shrink-0">
         <span className="grid size-7 place-items-center rounded-lg bg-surface-2 text-fg-heading transition-colors duration-300 group-hover:bg-lime">
           {icon}

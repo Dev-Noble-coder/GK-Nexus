@@ -106,10 +106,20 @@ export function ProductFormDialog({
         </>
       }
     >
-      <form id="product-form" onSubmit={submit} noValidate className="grid gap-5 sm:grid-cols-[160px_1fr]">
-        <div className="flex flex-col gap-2">
-          <span className="type-body-sm-medium text-fg-heading">Preview</span>
-          <Img key={values.image} src={values.image || undefined} alt="" className="aspect-[4/5] rounded-2xl" />
+      <form id="product-form" onSubmit={submit} noValidate className="grid gap-5 md:grid-cols-[160px_1fr]">
+        {/* Phones: a small thumbnail row, so the fields stay in view. Wider: a tall preview beside them. */}
+        <div className="flex items-center gap-4 rounded-2xl bg-surface p-3 md:flex-col md:items-stretch md:gap-2 md:bg-transparent md:p-0">
+          <span className="hidden type-body-sm-medium text-fg-heading md:block">Preview</span>
+          <Img
+            key={values.image}
+            src={values.image || undefined}
+            alt=""
+            className="size-16 shrink-0 rounded-xl md:aspect-[4/5] md:size-auto md:rounded-2xl"
+          />
+          <div className="min-w-0 md:hidden">
+            <p className="truncate type-body-sm-medium text-fg-heading">{values.name || "New product"}</p>
+            <p className="type-caption text-fg-caption">Preview updates as you paste an image URL</p>
+          </div>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Name" error={errors.name} className="sm:col-span-2">
@@ -142,10 +152,10 @@ export function ProductFormDialog({
             {(p) => <Input {...p} type="url" value={values.image} onChange={(e) => set("image", e.target.value)} placeholder="https://…" />}
           </Field>
         </div>
-        <Field label="Description" error={errors.description} className="sm:col-span-2">
+        <Field label="Description" error={errors.description} className="md:col-span-2">
           {(p) => <Textarea {...p} value={values.description} onChange={(e) => set("description", e.target.value)} placeholder="What makes it special?" />}
         </Field>
-        <div className="flex flex-col gap-3 sm:col-span-2">
+        <div className="flex flex-col gap-3 md:col-span-2">
           <span className="type-body-sm-medium text-fg-heading">Labels</span>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(tagMeta) as ProductTag[]).map((tag) => {
@@ -167,7 +177,7 @@ export function ProductFormDialog({
             })}
           </div>
         </div>
-        <div className="flex items-center justify-between gap-4 rounded-2xl bg-surface p-4 sm:col-span-2">
+        <div className="flex items-center justify-between gap-4 rounded-2xl bg-surface p-4 md:col-span-2">
           <div>
             <p className="type-body-sm-medium text-fg-heading">Visible in store</p>
             <p className="type-caption text-fg-caption">Drafts are hidden from shoppers.</p>

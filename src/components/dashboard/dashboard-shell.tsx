@@ -155,7 +155,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
         <h1 className="type-h2">{title}</h1>
         {description && <p className="type-body-sm text-fg-caption">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">{actions}</div>}
     </div>
   );
 }
