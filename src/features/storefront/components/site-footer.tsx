@@ -89,7 +89,7 @@ export function SiteFooter() {
     <footer className="mt-24 bg-ink text-white sm:mx-3 sm:mb-3 sm:rounded-3xl">
       <div className="mx-auto grid max-w-[1400px] gap-14 px-6 pt-16 pb-10 lg:grid-cols-[1.3fr_2fr] lg:px-10">
         <div className="flex flex-col gap-10">
-          <Logo tone="light" />
+          <Logo tone="light" className="h-12" />
           <Newsletter />
         </div>
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
